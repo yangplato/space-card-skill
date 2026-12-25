@@ -1,0 +1,216 @@
+{
+  "schema_version": "1.0",
+  "scene_id": "case_02_128_wide_hall",
+  "title": "128㎡ 大横厅客餐厅 · 悬浮沙发四点单应锁尺",
+  "room_type": "living_dining",
+  "price_policy": "ZERO_PRICE",
+  "room": {
+    "mode": "furnished_render",
+    "width_mm": 4450,
+    "depth_mm": 6900,
+    "ceiling_mm": 2900,
+    "floorplan_image": "inputs/floorplan.jpg",
+    "original_render_image": "inputs/original_render.jpg",
+    "empty_room_image": "inputs/empty_room.jpg"
+  },
+  "calibration": {
+    "method": "ground_homography_4pt",
+    "fov_h_deg_hint": 68.0,
+    "ground_correspondences": [
+      {
+        "uv_pct": [
+          4.381,
+          119.434
+        ],
+        "xy_mm": [
+          -1400,
+          1500
+        ]
+      },
+      {
+        "uv_pct": [
+          95.167,
+          134.502
+        ],
+        "xy_mm": [
+          1400,
+          1500
+        ]
+      },
+      {
+        "uv_pct": [
+          74.178,
+          78.648
+        ],
+        "xy_mm": [
+          1400,
+          4800
+        ]
+      },
+      {
+        "uv_pct": [
+          36.591,
+          76.138
+        ],
+        "xy_mm": [
+          -1400,
+          4800
+        ]
+      }
+    ],
+    "scale_card_xy": [
+      250,
+      1650
+    ],
+    "spatial_note": "Place the full-size 3-seater sofa floating horizontally across the center of the herringbone wood floor facing FORWARD toward the camera (with its back toward the rear dining table and built-in dark walnut bookshelves) — NEVER rotate or push the sofa against the left floor-to-ceiling windows! Place the coffee table in the foreground in front of the sofa, and the 1-table-4-chairs dining set in the rear dining zone.",
+    "slots": {
+      "sofa": {
+        "center_xy": [
+          50,
+          2850
+        ],
+        "yaw_deg": 18.0,
+        "color": [
+          34,
+          197,
+          94
+        ],
+        "label": "SOFA"
+      },
+      "coffee_table": {
+        "center_xy": [
+          260,
+          1900
+        ],
+        "yaw_deg": 18.0,
+        "color": [
+          59,
+          130,
+          246
+        ],
+        "label": "COFFEE_TABLE"
+      },
+      "dining_set": {
+        "center_xy": [
+          -480,
+          4950
+        ],
+        "yaw_deg": 12.0,
+        "color": [
+          245,
+          158,
+          11
+        ],
+        "label": "DINING_1T4C"
+      }
+    }
+  },
+  "skus": {
+    "KUKA_SOFA_KZ_5030": {
+      "sku_id": "KUKA_SOFA_KZ_5030",
+      "brand": "顾家家居",
+      "model": "KZ.5030",
+      "category": "sofa",
+      "color": "春日暖白 / 伦敦灰",
+      "material": "高克重科技布 / 布艺",
+      "dimensions_mm": {
+        "width": 2760,
+        "depth": 1000,
+        "height": 900
+      },
+      "image": "inputs/skus/KUKA_SOFA_KZ_5030.jpg"
+    },
+    "DESHANG_COFFEE_TABLE_E2_9338": {
+      "sku_id": "DESHANG_COFFEE_TABLE_E2_9338",
+      "brand": "德尚家居",
+      "model": "E2-9338",
+      "category": "coffee_table",
+      "color": "以门店实样色卡为准",
+      "material": "岩板台面 + 实木/金属架构（边几54×54×47cm）",
+      "dimensions_mm": {
+        "width": 800,
+        "depth": 800,
+        "height": 420
+      },
+      "image": "inputs/skus/DESHANG_COFFEE_TABLE_E2_9338.jpg"
+    },
+    "DESHANG_DINING_SET_C2_6620": {
+      "sku_id": "DESHANG_DINING_SET_C2_6620",
+      "brand": "德尚家居",
+      "model": "C2-6620",
+      "category": "dining_set",
+      "color": "以门店实样色卡为准",
+      "material": "岩板台面 + 实木/金属架构",
+      "dimensions_mm": {
+        "width": 1300,
+        "depth": 800,
+        "height": 750
+      },
+      "image": "inputs/skus/DESHANG_DINING_SET_C2_6620.jpg"
+    },
+    "CHEERS_SOFA_QD_30526M": {
+      "sku_id": "CHEERS_SOFA_QD_30526M",
+      "brand": "芝华仕",
+      "model": "QD-30526M",
+      "category": "sofa",
+      "color": "1067#可可棕 / -1064#云灰…",
+      "material": "头层牛皮 / 真皮软包",
+      "dimensions_mm": {
+        "width": 2700,
+        "depth": 1000,
+        "height": 980
+      },
+      "image": "inputs/skus/CHEERS_SOFA_QD_30526M.jpg"
+    },
+    "DESHANG_COFFEE_TABLE_E1_2612_A3BC": {
+      "sku_id": "DESHANG_COFFEE_TABLE_E1_2612_A3BC",
+      "brand": "德尚家居",
+      "model": "E1-2612圆几",
+      "category": "coffee_table",
+      "color": "以门店实样色卡为准",
+      "material": "岩板台面 + 实木/金属架构",
+      "dimensions_mm": {
+        "width": 850,
+        "depth": 850,
+        "height": 400
+      },
+      "image": "inputs/skus/DESHANG_COFFEE_TABLE_E1_2612_A3BC.jpg"
+    },
+    "DESHANG_DINING_SET_C2_911": {
+      "sku_id": "DESHANG_DINING_SET_C2_911",
+      "brand": "德尚家居",
+      "model": "C2-911",
+      "category": "dining_set",
+      "color": "以门店实样色卡为准",
+      "material": "岩板台面 + 实木/金属架构",
+      "dimensions_mm": {
+        "width": 1300,
+        "depth": 800,
+        "height": 750
+      },
+      "image": "inputs/skus/DESHANG_DINING_SET_C2_911.jpg"
+    }
+  },
+  "packages": [
+    {
+      "package_id": "PKG_A",
+      "name": "A套包 · 暖白胡桃整搭",
+      "selections": {
+        "sofa": "KUKA_SOFA_KZ_5030",
+        "coffee_table": "DESHANG_COFFEE_TABLE_E2_9338",
+        "dining_set": "DESHANG_DINING_SET_C2_6620"
+      },
+      "pre_rendered_image": "outputs/rendered_pkg_a.jpg"
+    },
+    {
+      "package_id": "PKG_B",
+      "name": "B套包 · 可可棕真皮整搭",
+      "selections": {
+        "sofa": "CHEERS_SOFA_QD_30526M",
+        "coffee_table": "DESHANG_COFFEE_TABLE_E1_2612_A3BC",
+        "dining_set": "DESHANG_DINING_SET_C2_911"
+      },
+      "pre_rendered_image": "outputs/rendered_pkg_b.jpg"
+    }
+  ]
+}

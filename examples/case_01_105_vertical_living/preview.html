@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>105㎡ 竖厅客餐厅 · 沿窗侧摆与双套包锁尺 — SPACE CARD</title>
+  <style>
+    @layer measure;
+    @layer measure {
+      :where(:lang(zh)) {
+        line-break: strict;
+        font-synthesis-style: none;
+        text-emphasis-position: under right;
+      }
+      :where(:lang(zh)) :where(p, li) {
+        line-height: 1.75;
+      }
+      :where(:lang(zh)) :where(h1, h2, h3) {
+        line-height: 1.35;
+      }
+      .measure-prose {
+        max-width: 36em;
+      }
+      @supports (text-autospace: normal) {
+        :where(:lang(zh)) { text-autospace: normal; }
+      }
+    }
+
+    :root {
+      --bg-page: #F5F4EF;
+      --bg-surface: #FFFFFF;
+      --bg-studio: #F2F1EC;
+      --ink-primary: #18181B;
+      --ink-secondary: #52525B;
+      --ink-muted: #71717A;
+      --line-soft: #E4E2DA;
+      --accent-dark: #18181B;
+      --accent-on-dark: #FAFAF9;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line-soft);
+      margin-bottom: 20px;
+    }
+
+    .brand-eyebrow {
+      font-size: 12px;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .room-span {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #EAE8E0;
+      padding: 5px;
+      border-radius: 10px;
+    }
+
+    .toggle-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 9px 18px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .toggle-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .toggle-btn.is-active {
+      background: var(--accent-dark);
+      color: var(--accent-on-dark);
+      box-shadow: 0 2px 8px rgba(24, 24, 27, 0.16);
+    }
+
+    .stage-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-soft);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 28px rgba(24, 24, 27, 0.05);
+    }
+
+    .stage-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #E7E5DD;
+      overflow: hidden;
+    }
+
+    .stage-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .stage-layer.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--line-soft);
+      background: var(--bg-surface);
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .kbd-hint {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      margin-top: 22px;
+    }
+
+    @media (min-width: 980px) {
+      .bottom-grid.has-plan {
+        grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+      }
+    }
+
+    .spec-card, .plan-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-soft);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .meta-pill {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      background: var(--bg-studio);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .sku-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .sku-item {
+      display: flex;
+      gap: 14px;
+      padding: 12px;
+      border: 1px solid var(--line-soft);
+      border-radius: 10px;
+      background: #FCFBF9;
+    }
+
+    .sku-thumb-box {
+      flex: 0 0 84px;
+      width: 84px;
+      height: 68px;
+      border-radius: 8px;
+      background: var(--bg-studio);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      overflow: hidden;
+    }
+
+    .sku-thumb-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .sku-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sku-slot {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .sku-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-top: 2px;
+    }
+
+    .sku-dims {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin-top: 3px;
+    }
+
+    .empty-note {
+      padding: 24px 16px;
+      color: var(--ink-secondary);
+      background: var(--bg-studio);
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .plan-frame {
+      background: var(--bg-studio);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .plan-frame img {
+      max-width: 100%;
+      max-height: 290px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .plan-caption {
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <span class="brand-eyebrow">SPACE CARD · 空间标尺三维毫米锁尺预览</span>
+        <h1 class="page-title">105㎡ 竖厅客餐厅 · 沿窗侧摆与双套包锁尺</h1>
+        <p class="room-span">客餐厅空间 · 净开间 4090 × 进深 6930 mm（层高 2940 mm）</p>
+      </div>
+      <div class="toggle-group" role="group" aria-label="无家具与有家具方案切换">
+        <button type="button" class="toggle-btn" data-idx="0" aria-pressed="false">无家具空房</button><button type="button" class="toggle-btn is-active" data-idx="1" aria-pressed="true">有家具 · A套包</button><button type="button" class="toggle-btn" data-idx="2" aria-pressed="false">有家具 · B套包</button>
+      </div>
+    </header>
+
+    <section class="stage-card" aria-label="同机位实景对比视窗">
+      <div class="stage-viewport">
+        <img class="stage-layer" data-idx="0" src="inputs/empty_room.jpg" alt="精装空房基准底图 · 零活动家具" decoding="async" /><img class="stage-layer is-visible" data-idx="1" src="outputs/rendered_pkg_a.jpg" alt="三维毫米锁尺实景 · A套包 · 自然原木整搭" decoding="async" /><img class="stage-layer" data-idx="2" src="outputs/rendered_pkg_b.jpg" alt="三维毫米锁尺实景 · B套包 · 暖白真皮整搭" decoding="async" />
+      </div>
+      <div class="stage-footer">
+        <span id="activeBadge">三维毫米锁尺实景 · A套包 · 自然原木整搭</span>
+        <span class="kbd-hint">点击右上按钮或按数字键 0 / 1 / 2 直接同机位切换</span>
+      </div>
+    </section>
+
+    <section class="bottom-grid has-plan">
+      <div class="spec-card">
+        <div class="card-head">
+          <h2 class="section-title">当前视图真品毫米配置清单</h2>
+          <span class="meta-pill" id="skuCountPill">0 件入户单品</span>
+        </div>
+        <div id="skuContainer"></div>
+      </div>
+      
+      <aside class="plan-card" aria-label="户型平面参考">
+        <div class="card-head">
+          <h2 class="section-title">户型平面与物理尺度</h2>
+          <span class="meta-pill">客餐厅空间</span>
+        </div>
+        <div class="plan-frame">
+          <img src="inputs/floorplan.jpg" alt="脱敏户型平面图" loading="lazy" />
+        </div>
+        <p class="plan-caption measure-prose">空间物理净尺寸：净开间 4090 × 进深 6930 mm（层高 2940 mm）。后台已按原厂毫米外径完成三维透视锁尺投影，前台成片零辅助线残留。</p>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const VIEWS = [{"id": "empty", "btn_label": "无家具空房", "badge": "精装空房基准底图 · 零活动家具", "src": "inputs/empty_room.jpg", "items": []}, {"id": "pkg_1", "package_id": "PKG_A", "btn_label": "有家具 · A套包", "badge": "三维毫米锁尺实景 · A套包 · 自然原木整搭", "src": "outputs/rendered_pkg_a.jpg", "items": [{"slot_label": "主沙发", "brand": "顾家家居", "model": "KZ.1070B", "material": "亲肤生态皮", "color": "草灰绿 / 米杏白", "dims_text": "2690 × 920 × 900 mm", "thumb": "inputs/skus/KUKA_SOFA_KZ_1070B.jpg"}, {"slot_label": "茶几", "brand": "德尚家居", "model": "E2-Y5椭圆", "material": "岩板台面 + 实木/金属架构（边几52×52×44cm）", "color": "以门店实样色卡为准", "dims_text": "900 × 600 × 355 mm", "thumb": "inputs/skus/DESHANG_COFFEE_TABLE_E2_Y5_88DC.jpg"}, {"slot_label": "一桌四椅餐桌组", "brand": "德尚家居", "model": "C2-6621胡桃色", "material": "岩板台面 + 实木/金属架构", "color": "以门店实样色卡为准", "dims_text": "1300 × 800 × 750 mm", "thumb": "inputs/skus/DESHANG_DINING_SET_C2_6621_9682.jpg"}]}, {"id": "pkg_2", "package_id": "PKG_B", "btn_label": "有家具 · B套包", "badge": "三维毫米锁尺实景 · B套包 · 暖白真皮整搭", "src": "outputs/rendered_pkg_b.jpg", "items": [{"slot_label": "主沙发", "brand": "欧派家居", "model": "OS-0122008", "material": "亲肤生态皮", "color": "奶茶色 / 灰绿色", "dims_text": "2840 × 1100 × 880 mm", "thumb": "inputs/skus/OPPEIN_SOFA_OS_0122008.jpg"}, {"slot_label": "茶几", "brand": "德尚家居", "model": "E1-2608圆几", "material": "岩板台面 + 实木/金属架构", "color": "以门店实样色卡为准", "dims_text": "850 × 850 × 400 mm", "thumb": "inputs/skus/DESHANG_COFFEE_TABLE_E1_2608_A3BC.jpg"}, {"slot_label": "一桌四椅餐桌组", "brand": "德尚家居", "model": "C2-6621胡桃色", "material": "岩板台面 + 实木/金属架构", "color": "以门店实样色卡为准", "dims_text": "1300 × 800 × 750 mm", "thumb": "inputs/skus/DESHANG_DINING_SET_C2_6621_9682.jpg"}]}];
+    let activeIdx = 1;
+
+    const btns = Array.from(document.querySelectorAll(".toggle-btn"));
+    const layers = Array.from(document.querySelectorAll(".stage-layer"));
+    const badgeEl = document.getElementById("activeBadge");
+    const countEl = document.getElementById("skuCountPill");
+    const containerEl = document.getElementById("skuContainer");
+
+    function esc(str) {
+      const d = document.createElement("div");
+      d.textContent = str || "";
+      return d.innerHTML;
+    }
+
+    function selectView(idx) {
+      if (idx < 0 || idx >= VIEWS.length) return;
+      activeIdx = idx;
+      btns.forEach((b, i) => {
+        b.classList.toggle("is-active", i === idx);
+        b.setAttribute("aria-pressed", i === idx ? "true" : "false");
+      });
+      layers.forEach((im, i) => {
+        im.classList.toggle("is-visible", i === idx);
+      });
+      const v = VIEWS[idx];
+      badgeEl.textContent = v.badge;
+      if (!v.items || v.items.length === 0) {
+        countEl.textContent = "空房基准底图";
+        containerEl.innerHTML = '<p class="empty-note measure-prose">当前为无活动家具的精装空房底图。点击上方“有家具”方案按钮，即可在同机位查看按原厂毫米尺寸锁尺落位的真品实景效果。</p>';
+        return;
+      }
+      countEl.textContent = v.items.length + " 组真品锁尺入户";
+      containerEl.innerHTML = '<div class="sku-list">' + v.items.map((it) => {
+        const thumbHtml = it.thumb
+          ? '<div class="sku-thumb-box"><img src="' + esc(it.thumb) + '" alt="' + esc(it.brand + " " + it.model) + '" /></div>'
+          : '';
+        const subMat = [it.color, it.material].filter(Boolean).join(" · ");
+        return (
+          '<article class="sku-item">' +
+            thumbHtml +
+            '<div class="sku-meta">' +
+              '<div class="sku-slot">' + esc(it.slot_label) + '</div>' +
+              '<div class="sku-name">' + esc((it.brand ? it.brand + " " : "") + it.model) + '</div>' +
+              '<div class="sku-dims">外径：' + esc(it.dims_text) + '</div>' +
+              (subMat ? '<div class="sku-dims">' + esc(subMat) + '</div>' : '') +
+            '</div>' +
+          '</article>'
+        );
+      }).join("") + '</div>';
+    }
+
+    btns.forEach((b) => {
+      b.addEventListener("click", () => selectView(Number(b.dataset.idx)));
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+      if (e.key >= "0" && e.key <= "9") {
+        const n = Number(e.key);
+        if (n < VIEWS.length) selectView(n);
+      }
+    });
+
+    selectView(activeIdx);
+  </script>
+</body>
+</html>

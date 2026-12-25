@@ -1,0 +1,28 @@
+{
+  "provider": "auto",
+  "gemini": {
+    "api_key_env": "GEMINI_API_KEY",
+    "model": "gemini-nano-banana-3",
+    "decision_model": "gemini-decision-1",
+    "image_size": "2K",
+    "aspect_ratio": "16:9"
+  },
+  "seedream": {
+    "api_key_env": "ARK_API_KEY",
+    "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+    "model": "doubao-seedream-4-0-250828",
+    "size": "2560x1440"
+  },
+  "openai": {
+    "api_key_env": "OPENAI_API_KEY",
+    "base_url": "https://api.openai.com/v1",
+    "model": "gpt-image-1",
+    "size": "1536x1024"
+  },
+  "openai_compatible": {
+    "api_key_env": "IMAGE_API_KEY",
+    "base_url_env": "IMAGE_API_BASE_URL",
+    "model_env": "IMAGE_MODEL",
+    "mode": "chat_multimodal"
+  }
+}
