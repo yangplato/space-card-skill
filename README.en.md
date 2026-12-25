@@ -69,15 +69,15 @@ Inside **Antigravity (`agy`)**, **ChatGPT**, or **WorkBuddy**, no external API k
 
 ## 2. How Millimeter 3D Scale Locking Works
 
-Erasing a room blindly before staging causes generative models to flip side-facing sofas by 90° or shrink 3-meter sofas into loveseats. SPACE CARD enforces **"Anchor Wall & Facing First → Erase Movable Furniture → Project 8-Vertex Millimeter 3D Boxes"**:
+Erasing a room blindly before staging causes generative models to flip side-facing sofas by 90° or shrink 3-meter sofas into loveseats. SPACE CARD enforces **"Lock Original Furniture Placement & Orientation First → Erase Movable Furniture → Project 8-Vertex Millimeter 3D Boxes"**:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/pipeline_dark.png">
-  <img src="./assets/readme/pipeline.png" alt="4-step geometric pipeline and 2.2x zoomed millimeter 3D bounding-box proof color-matched to studio SKUs">
+  <img src="./assets/readme/pipeline.png" alt="4-step geometric pipeline and real 3D millimeter bounding-box projection from relocate_and_guide_3d.py (green sofa, blue coffee table, amber dining set) matched to studio SKUs">
 </picture>
 
-- **Anchor Before Erase**: Solves 3D perspective (via pinhole parameters, 4-point ground homography decomposition, or UV floor anchors) and locks the primary furniture datum wall (`02`) before restoring `01_empty_room.jpg` (`03`).
-- **Color-Keyed Millimeter Proof**: Projects exact outer dimensions (including dynamic `bed_w/2 + nightstand_w/2 + 60 mm` spacing and `+450 mm` dining chair pull-out allowance) onto backstage 3D boxes — Terracotta `2690` for the sofa, Steel Blue `900` for the coffee table, Sage `1300` for the 1-table-4-chairs set — verified post-render by `qa_check.py` for zero guide residue.
+- **Anchor Before Erase**: Solves 3D perspective (via pinhole parameters, 4-point ground homography decomposition, or UV floor anchors) to lock original furniture placement and orientation (`02`) before restoring `01_empty_room.jpg` (`03`).
+- **Color-Keyed Millimeter Proof**: Uses `relocate_and_guide_3d.py` to project exact outer dimensions (including dynamic `bed_w/2 + nightstand_w/2 + 60 mm` spacing and `+450 mm` dining chair pull-out allowance) onto real backstage 3D boxes — Green `2690` for the window-side sofa, Blue `900 × 600 × 355 mm` for the low coffee table, Amber `1300` for the rear pendant-aligned 1-table-4-chairs set — verified post-render by `qa_check.py` for zero guide residue.
 - **Zero-API-Key 3-Image Packing (`host_builtin`)**: When no external API key is set, multiple SKUs are packed into a color-coded composite board (`≤ 3` total input images, fitting single-call attachment limits like Antigravity `image-generator` `maxItems=3`) so the host Agent calls its built-in image tool in one shot.
 
 <details>
