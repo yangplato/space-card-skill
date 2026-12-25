@@ -347,7 +347,10 @@
 
   <script>
     const VIEWS = [{"id": "empty", "btn_label": "无家具空房", "badge": "精装空房基准底图 · 零活动家具", "src": "inputs/empty_room.jpg", "items": []}, {"id": "pkg_1", "package_id": "PKG_A", "btn_label": "有家具 · A套包", "badge": "三维毫米锁尺实景 · A套包 · 法式雅居主卧套", "src": "outputs/rendered_pkg_a.jpg", "items": [{"slot_label": "主卧软床", "brand": "A家家居", "model": "AM1026", "material": "头层牛皮 / 真皮软包", "color": "高级灰", "dims_text": "1810 × 2100 × 1100 mm", "thumb": "inputs/skus/AHOME_BED_AM1026.jpg"}, {"slot_label": "配套床头柜（×2）", "brand": "德尚家居", "model": "S1-配套床头柜", "material": "岩板台面 + 环保柜体双抽（套餐标配×2）", "color": "暖灰 / 胡桃木纹", "dims_text": "500 × 400 × 480 mm", "thumb": "inputs/skus/DESHANG_NIGHTSTAND_N01.jpg"}]}, {"id": "pkg_2", "package_id": "PKG_B", "btn_label": "有家具 · B套包", "badge": "三维毫米锁尺实景 · B套包 · 意式真皮主卧套", "src": "outputs/rendered_pkg_b.jpg", "items": [{"slot_label": "主卧软床", "brand": "顾家家居", "model": "KZ.B1096PQ1", "material": "头层牛皮 / 真皮软包", "color": "以门店实样为准", "dims_text": "1910 × 2170 × 1160 mm", "thumb": "inputs/skus/KUKA_BED_KZ_B1096PQ1.jpg"}, {"slot_label": "配套床头柜（×2）", "brand": "德尚家居", "model": "S2-配套皮艺岩板床头柜", "material": "岩板台面 + 环保柜体双抽（套餐标配×2）", "color": "马鞍皮咖 / 浅灰岩板", "dims_text": "500 × 400 × 480 mm", "thumb": "inputs/skus/DESHANG_NIGHTSTAND_N02.jpg"}]}];
-    let activeIdx = 1;
+    const _qView = new URLSearchParams(window.location.search).get("view");
+    let activeIdx = (_qView !== null && !Number.isNaN(Number(_qView)) && Number(_qView) >= 0 && Number(_qView) < VIEWS.length)
+      ? Number(_qView)
+      : 1;
 
     const btns = Array.from(document.querySelectorAll(".toggle-btn"));
     const layers = Array.from(document.querySelectorAll(".stage-layer"));

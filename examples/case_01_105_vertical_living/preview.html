@@ -347,7 +347,10 @@
 
   <script>
     const VIEWS = [{"id": "empty", "btn_label": "无家具空房", "badge": "精装空房基准底图 · 零活动家具", "src": "inputs/empty_room.jpg", "items": []}, {"id": "pkg_1", "package_id": "PKG_A", "btn_label": "有家具 · A套包", "badge": "三维毫米锁尺实景 · A套包 · 自然原木整搭", "src": "outputs/rendered_pkg_a.jpg", "items": [{"slot_label": "主沙发", "brand": "顾家家居", "model": "KZ.1070B", "material": "亲肤生态皮", "color": "草灰绿 / 米杏白", "dims_text": "2690 × 920 × 900 mm", "thumb": "inputs/skus/KUKA_SOFA_KZ_1070B.jpg"}, {"slot_label": "茶几", "brand": "德尚家居", "model": "E2-Y5椭圆", "material": "岩板台面 + 实木/金属架构（边几52×52×44cm）", "color": "以门店实样色卡为准", "dims_text": "900 × 600 × 355 mm", "thumb": "inputs/skus/DESHANG_COFFEE_TABLE_E2_Y5_88DC.jpg"}, {"slot_label": "一桌四椅餐桌组", "brand": "德尚家居", "model": "C2-6621胡桃色", "material": "岩板台面 + 实木/金属架构", "color": "以门店实样色卡为准", "dims_text": "1300 × 800 × 750 mm", "thumb": "inputs/skus/DESHANG_DINING_SET_C2_6621_9682.jpg"}]}, {"id": "pkg_2", "package_id": "PKG_B", "btn_label": "有家具 · B套包", "badge": "三维毫米锁尺实景 · B套包 · 暖白真皮整搭", "src": "outputs/rendered_pkg_b.jpg", "items": [{"slot_label": "主沙发", "brand": "欧派家居", "model": "OS-0122008", "material": "亲肤生态皮", "color": "奶茶色 / 灰绿色", "dims_text": "2840 × 1100 × 880 mm", "thumb": "inputs/skus/OPPEIN_SOFA_OS_0122008.jpg"}, {"slot_label": "茶几", "brand": "德尚家居", "model": "E1-2608圆几", "material": "岩板台面 + 实木/金属架构", "color": "以门店实样色卡为准", "dims_text": "850 × 850 × 400 mm", "thumb": "inputs/skus/DESHANG_COFFEE_TABLE_E1_2608_A3BC.jpg"}, {"slot_label": "一桌四椅餐桌组", "brand": "德尚家居", "model": "C2-6621胡桃色", "material": "岩板台面 + 实木/金属架构", "color": "以门店实样色卡为准", "dims_text": "1300 × 800 × 750 mm", "thumb": "inputs/skus/DESHANG_DINING_SET_C2_6621_9682.jpg"}]}];
-    let activeIdx = 1;
+    const _qView = new URLSearchParams(window.location.search).get("view");
+    let activeIdx = (_qView !== null && !Number.isNaN(Number(_qView)) && Number(_qView) >= 0 && Number(_qView) < VIEWS.length)
+      ? Number(_qView)
+      : 1;
 
     const btns = Array.from(document.querySelectorAll(".toggle-btn"));
     const layers = Array.from(document.querySelectorAll(".stage-layer"));

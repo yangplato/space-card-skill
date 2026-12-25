@@ -510,7 +510,10 @@ def build_html(
 
   <script>
     const VIEWS = {views_json};
-    let activeIdx = {default_idx};
+    const _qView = new URLSearchParams(window.location.search).get("view");
+    let activeIdx = (_qView !== null && !Number.isNaN(Number(_qView)) && Number(_qView) >= 0 && Number(_qView) < VIEWS.length)
+      ? Number(_qView)
+      : {default_idx};
 
     const btns = Array.from(document.querySelectorAll(".toggle-btn"));
     const layers = Array.from(document.querySelectorAll(".stage-layer"));
