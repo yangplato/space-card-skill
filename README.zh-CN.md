@@ -136,4 +136,4 @@ space-card-skill/
 
 ## 开源协议
 
-基于 [MIT License](./LICENSE) 开源发布。由 **SPACE CARD / 空间标尺 AI** 团队出品。
+基于 [MIT License](./LICENSE) 开源发布。由 **Achieve Studio** 出品。

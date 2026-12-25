@@ -136,4 +136,4 @@ space-card-skill/
 
 ## License
 
-Released under the [MIT License](./LICENSE). Built by the **SPACE CARD / 空间标尺 AI** team.
+Released under the [MIT License](./LICENSE). Built by **Achieve Studio**.
