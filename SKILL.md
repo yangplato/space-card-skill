@@ -40,9 +40,10 @@ Organize the user's floorplan / room dimensions, room image (`furnished_render` 
 
 Run pre-flight validation:
 ```bash
-uv run <SKILL_DIR>/scripts/inspect_inputs.py --scene <WORK_DIR>/scene.json
+uv run <SKILL_DIR>/scripts/inspect_inputs.py --scene <WORK_DIR>/scene.json --emit-uv-grid <WORK_DIR>/work/00_uv_grid.jpg
 ```
 - Verifies all image paths, aspect ratios, millimeter dimensions, zero-price desensitization policy, and SKU border cleanliness.
+- Optional `--emit-uv-grid` overlays a `10%` `(u%, v%)` coordinate ruler on the room image so `uv_anchors` (`floor_uv_pct`) can be read accurately on the first pass.
 - Flags SKU pitfalls (catalog collage thumbnails, beds bundled with nightstands, extended electric footrests, extreme dimension-to-room ratios) and prints ready-to-use studio cleanup prompts if any SKU needs isolation first.
 
 ### Step 2 — Joint 3D Relocation, Empty-Room Plate & Millimeter Wireframe (`scripts/relocate_and_guide_3d.py`)
@@ -73,7 +74,7 @@ Render clean furnished photographs for a single selection or multiple packages (
 uv run <SKILL_DIR>/scripts/render_staging.py \
   --scene <WORK_DIR>/scene.json \
   --work-dir <WORK_DIR>/work \
-  --provider gemini   # gemini | seedream | openai | openai_compatible | handoff
+  --provider auto   # auto | gemini | seedream | openai | openai_compatible | handoff
 ```
 See [`references/providers.md`](references/providers.md) for environment variables and `config.json` settings for each provider:
 - `gemini`: Google Gemini Interactions API (`gemini-nano-banana-3`, native multi-image 2K 16:9 lock).

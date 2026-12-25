@@ -619,6 +619,17 @@ def render_3d_wireframe_guide(
 
         dr.polygon(pts[:4], fill=(r, g, b, 54), outline=(r, g, b, 238))
         lw = max(3, W // 540)
+        # Draw floor front-facing orientation arrow (from center toward local +Y / yaw front face) so near-square boxes keep strict axial alignment
+        rad_y = math.radians(yaw)
+        fx = cx - (d_box * 0.42) * math.sin(rad_y)
+        fy = cy + (d_box * 0.42) * math.cos(rad_y)
+        p_center_floor = project_point_3d([cx, cy, 4.0], cam, W, H)
+        p_front_floor = project_point_3d([fx, fy, 4.0], cam, W, H)
+        dr.line([p_center_floor, p_front_floor], fill=(r, g, b, 245), width=lw + 1)
+        dr.ellipse(
+            [p_front_floor[0] - lw * 2, p_front_floor[1] - lw * 2, p_front_floor[0] + lw * 2, p_front_floor[1] + lw * 2],
+            fill=(r, g, b, 250),
+        )
         for i in range(4):
             dr.line([pts[i], pts[(i + 1) % 4]], fill=(r, g, b, 242), width=lw)
             dr.line([pts[4 + i], pts[4 + (i + 1) % 4]], fill=(r, g, b, 222), width=lw)

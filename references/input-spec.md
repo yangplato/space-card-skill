@@ -15,7 +15,7 @@ SPACE CARD uses a single declarative `scene.json` file to bind together **floorp
 
 1. **Floorplan & Physical Room Span (`room`)**
    - Provide an architectural floorplan image (`floorplan_image`, cropped clean of title blocks) **and/or** explicit interior net dimensions in millimeters: `width_mm` (span), `depth_mm`, and `ceiling_mm`.
-   - Purpose: Locks true physical room scale and verifies दरवाजे/walkway/window topology so a `3430 mm` sofa is never squeezed into a `2800 mm` wall.
+   - Purpose: Locks true physical room scale and verifies doorway/walkway/window topology so a `3430 mm` sofa is never squeezed into a `2800 mm` wall.
 2. **Room Image (`room.mode`)**
    - **`furnished_render` (Mode A — Replace Old Furniture)**: Upload an existing interior render or real photo containing old furniture (`original_render_image`). Optionally supply a pre-cleaned `empty_room_image` if already available; otherwise Step 2 generates `01_empty_room.jpg` *after* locking 3D anchors from the original render.
    - **`empty_room` (Mode B — IKEA-Style New Package Staging)**: Upload a clean hard-finished empty room photo (`empty_room_image`).

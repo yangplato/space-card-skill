@@ -25,7 +25,7 @@ from collections import deque
 from pathlib import Path
 from typing import Any
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageOps
 
 PRICE_KEY_RE = re.compile(r"(price|cost|margin|profit|cny|usd|rmb)", re.I)
 CURRENCY_VAL_RE = re.compile(r"(¥|￥|\$\s*\d|\bRMB\s*\d|\bCNY\s*\d)")
@@ -262,10 +262,34 @@ def inspect_scene(scene_path: Path) -> dict[str, Any]:
     }
 
 
+def emit_uv_ruler_grid(room_img_path: Path, out_grid_path: Path) -> Path:
+    """Overlay a 10% (u%, v%) percentage coordinate grid on the room reference image for 1-shot uv_anchors survey."""
+    with Image.open(room_img_path) as im:
+        base = ImageOps.exif_transpose(im).convert("RGBA")
+    W, H = base.size
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(ov)
+    for pct in range(10, 100, 10):
+        x = int(round(W * pct / 100.0))
+        y = int(round(H * pct / 100.0))
+        col = (250, 204, 21, 175) if pct == 50 else (255, 255, 255, 115)
+        dr.line([(x, 0), (x, H)], fill=col, width=2 if pct == 50 else 1)
+        dr.line([(0, y), (W, y)], fill=col, width=2 if pct == 50 else 1)
+        dr.rectangle([x + 3, 6, x + 46, 24], fill=(15, 23, 42, 195))
+        dr.text((x + 6, 9), f"u={pct}%", fill=(255, 255, 255, 255))
+        dr.rectangle([6, y + 3, 48, y + 21], fill=(15, 23, 42, 195))
+        dr.text((9, y + 6), f"v={pct}%", fill=(255, 255, 255, 255))
+    merged = Image.alpha_composite(base, ov).convert("RGB")
+    out_grid_path.parent.mkdir(parents=True, exist_ok=True)
+    merged.save(out_grid_path, format="JPEG", quality=88, optimize=True)
+    return out_grid_path
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Validate SPACE CARD scene.json inputs and SKU studio hygiene.")
     ap.add_argument("--scene", required=True, help="Path to scene.json")
     ap.add_argument("--out", help="Optional path to write JSON inspection report")
+    ap.add_argument("--emit-uv-grid", help="Optional path to output a 10% UV coordinate ruler overlay on the room image")
     args = ap.parse_args()
 
     scene_path = Path(args.scene).resolve()
@@ -274,6 +298,13 @@ def main() -> int:
         return 2
 
     report = inspect_scene(scene_path)
+    if args.emit_uv_grid:
+        sc_raw = json.loads(scene_path.read_text(encoding="utf-8"))
+        rm = sc_raw.get("room") or {}
+        ref_rel = rm.get("original_render_image") or rm.get("empty_room_image")
+        if ref_rel and (scene_path.parent / ref_rel).is_file():
+            gp = emit_uv_ruler_grid(scene_path.parent / ref_rel, Path(args.emit_uv_grid).resolve())
+            print(f"[SPACE CARD UV Grid] Wrote 10% UV coordinate overlay -> {gp}")
     if args.out:
         out_p = Path(args.out).resolve()
         out_p.parent.mkdir(parents=True, exist_ok=True)
