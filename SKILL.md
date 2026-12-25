@@ -74,14 +74,24 @@ Render clean furnished photographs for a single selection or multiple packages (
 uv run <SKILL_DIR>/scripts/render_staging.py \
   --scene <WORK_DIR>/scene.json \
   --work-dir <WORK_DIR>/work \
-  --provider auto   # auto | gemini | seedream | openai | openai_compatible | handoff
+  --provider auto   # auto | host_builtin | gemini | seedream | openai | openai_compatible | handoff
 ```
-See [`references/providers.md`](references/providers.md) for environment variables and `config.json` settings for each provider:
-- `gemini`: Google Gemini Interactions API (`gemini-nano-banana-3`, native multi-image 2K 16:9 lock).
+
+#### Zero-API-Key Client Built-in Image Tool Loop (`host_builtin` — Default When No API Key Is Configured)
+Most users in **Antigravity (`agy`)**, **ChatGPT / GPT Desktop & Web**, **Gemini App**, or **WorkBuddy** already have a **built-in image generation tool** inside their client subscription and **do NOT have or need an external API Key**:
+- When `--provider host_builtin` is used (or `--provider auto` detects no external API key and emits `status=handoff_ready` with `handoff_manifest.json`), **never stop halfway and never ask the user for an API key**.
+- Immediately read `handoff_manifest.json` (in Step 2 for `01_empty_room.jpg` erasure if needed, and in Step 3 for each package `handoff_<pkg>/handoff_manifest.json`), call your client's **own built-in image tool** directly:
+  - **Antigravity (`agy`)**: Invoke the built-in `image-generator` subagent (`invoke_subagent(TypeName="image-generator", ...)`), passing the exact local paths in `ordered_inputs` (`Image 1 .. Image N`) and `prompt`, then copy/convert the generated image file to `target_output_path` (`<WORK_DIR>/work/01_empty_room.jpg` or `<WORK_DIR>/work/outputs/rendered_<pkg>.jpg`).
+  - **ChatGPT / GPT Client & WorkBuddy**: Pass `ordered_inputs` (`01_empty_room.jpg`, `02_3d_guide_mm.jpg`, `03_sku_*.jpg`) and `prompt` directly into your built-in image generation tool (`gpt-image-1` / native image generator) and save the result to `target_output_path`.
+- Once `target_output_path` is saved, proceed seamlessly to Step 4 (`qa_check.py`) and Step 5 (`build_toggle_viewer.py`). Only fall back to handing `locked_prompt.md` to the user if you are running in a bare terminal CLI with **neither** a built-in image tool **nor** any API key.
+
+#### External Headless API Providers (Optional, for Batch CLI / CI / Bare Terminal Agents)
+See [`references/providers.md`](references/providers.md) for environment variables and `config.json` settings when running headless batch jobs:
+- `host_builtin` (alias `handoff`): **Zero API Key** — drives the host client's built-in image generator (Antigravity Nano Banana / ChatGPT `gpt-image-1` / WorkBuddy) via `handoff_manifest.json`.
+- `gemini`: Google Gemini Interactions API (`GEMINI_API_KEY` or `gemini-api` CLI, `gemini-nano-banana-3`).
 - `seedream`: Volcengine Ark Doubao Seedream (`ARK_API_KEY` + `SEEDREAM_MODEL`, domestic China direct connection).
-- `openai`: OpenAI Images Edits (`gpt-image-1` multi-image reference).
+- `openai`: OpenAI Images Edits API (`OPENAI_API_KEY`, `gpt-image-1`).
 - `openai_compatible`: Custom `IMAGE_API_BASE_URL` + `IMAGE_API_KEY` + `IMAGE_MODEL` endpoint.
-- `handoff` (Zero-API-Key default fallback): Produces `01_empty_room.jpg` + `02_3d_guide_<pkg>.jpg` + `03_locked_prompt_<pkg>.md` (with dual start/end `CRITICAL ORIENTATION LOCK`) so the host agent's built-in image tool or any web chat UI can execute the render directly.
 
 ### Step 4 — Post-Render Automated QA (`scripts/qa_check.py`)
 

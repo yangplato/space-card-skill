@@ -157,6 +157,8 @@ def main() -> int:
 
     prov = get_provider(args.provider, Path(args.config) if args.config else None)
     avail, avail_reason = prov.is_available()
+    if not avail and getattr(prov, "can_use_cli_fallback", lambda: False)():
+        avail, avail_reason = True, "gemini-api CLI"
     if not avail:
         print(f"[ERROR] Provider '{prov.name}' is not available: {avail_reason}", file=sys.stderr)
         return 2
@@ -212,7 +214,7 @@ def main() -> int:
             with Image.open(base_dir / pre_rel) as pim:
                 save_clean_jpeg(pim, out_img, quality=92)
             # Also emit handoff prompt alongside if provider is handoff so both bundle and preview work!
-            if prov.name == "handoff":
+            if prov.name in ("host_builtin", "handoff"):
                 prov.generate(
                     prompt,
                     ordered_inputs,

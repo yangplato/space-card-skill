@@ -25,7 +25,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 
 def _save_clean_image_bytes(raw_bytes: bytes, out_path: Path) -> Path:
@@ -103,9 +103,10 @@ class GeminiProvider(ImageStagingProvider):
     def is_available(self) -> tuple[bool, str]:
         if self._api_key():
             return True, "GEMINI_API_KEY"
-        if shutil.which("gemini-api"):
-            return True, "gemini-api CLI"
-        return False, "Missing GEMINI_API_KEY (and gemini-api CLI not found on PATH)"
+        return False, "GEMINI_API_KEY not set (pass --provider host_builtin for client built-in image tool, or set GEMINI_API_KEY)"
+
+    def can_use_cli_fallback(self) -> bool:
+        return bool(shutil.which("gemini-api"))
 
     def generate(
         self,
@@ -520,14 +521,88 @@ class OpenAICompatibleProvider(ImageStagingProvider):
 
 
 # ---------------------------------------------------------------------------
-# 5. Zero-API-Key Handoff Provider
+# 5. Zero-API-Key Host Built-in / Handoff Provider (`host_builtin` / `handoff`)
 # ---------------------------------------------------------------------------
 
-class HandoffProvider(ImageStagingProvider):
-    name = "handoff"
+def _build_sku_composite_sheet(sku_paths: list[Path], out_sheet_path: Path) -> Path:
+    """
+    Pack 2..N studio SKU images into a single crisp 2400px-wide numbered studio reference board
+    (`PANEL 1`, `PANEL 2`, ...) so built-in client image tools with a 3-image attachment limit
+    (such as Antigravity's `generate_image` maxItems=3 or web chat UIs) can stage an entire room
+    in ONE single call using `[01_empty_room.jpg, 02_3d_guide_mm.jpg, 03_sku_composite_sheet.jpg]`.
+    """
+    n = len(sku_paths)
+    cols = min(n, 3)
+    rows = (n + cols - 1) // cols
+    cell_w, cell_h = 800, 720
+    canvas = Image.new("RGB", (cols * cell_w, rows * cell_h), (255, 255, 255))
+    dr = ImageDraw.Draw(canvas)
+
+    font = ImageFont.load_default()
+    for fp in (
+        "/System/Library/Fonts/PingFang.ttc",
+        "/System/Library/Fonts/Supplemental/Arial.ttf",
+        "C:/Windows/Fonts/arial.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    ):
+        if Path(fp).is_file():
+            try:
+                font = ImageFont.truetype(fp, 24)
+                break
+            except Exception:
+                continue
+
+    panel_colors = [
+        (22, 163, 74),   # Panel 1 (typically Green box: Sofa / Bed)
+        (37, 99, 235),   # Panel 2 (typically Blue/Purple box: Coffee Table / Nightstand)
+        (217, 119, 6),   # Panel 3 (typically Amber box: Dining Set)
+        (147, 51, 234),  # Panel 4
+    ]
+
+    for idx, sp in enumerate(sku_paths):
+        gx, gy = idx % cols, idx // cols
+        x0, y0 = gx * cell_w, gy * cell_h
+        col = panel_colors[idx % len(panel_colors)]
+        dr.rectangle([x0 + 10, y0 + 10, x0 + cell_w - 10, y0 + cell_h - 10], outline=col, width=4)
+        dr.rectangle([x0 + 10, y0 + 10, x0 + cell_w - 10, y0 + 62], fill=col)
+        dr.text((x0 + 26, y0 + 22), f"PANEL {idx + 1}  |  {sp.stem}", fill=(255, 255, 255), font=font)
+
+        with Image.open(sp) as im:
+            rgb = ImageOps.exif_transpose(im).convert("RGB")
+            rgb.thumbnail((cell_w - 64, cell_h - 104), Image.Resampling.LANCZOS)
+            px = x0 + (cell_w - rgb.width) // 2
+            py = y0 + 68 + (cell_h - 84 - rgb.height) // 2
+            canvas.paste(rgb, (px, py))
+
+    out_sheet_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_sheet_path, format="JPEG", quality=92, optimize=True)
+    return out_sheet_path
+
+
+def _rewrite_prompt_for_composite_sheet(prompt: str, sku_count: int) -> str:
+    """Rewrite `- Image 3 is ...`, `- Image 4 is ...` to reference PANEL 1..K inside Image 3."""
+    rewritten = prompt
+    for k in range(sku_count - 1, -1, -1):
+        orig_img_idx = 3 + k
+        panel_idx = k + 1
+        rewritten = re.sub(
+            rf"-\s*Image {orig_img_idx}\b",
+            f"- In __COMPOSITE_SHEET__ (Composite Product Sheet), PANEL {panel_idx}",
+            rewritten,
+        )
+        rewritten = re.sub(
+            rf"\bImage {orig_img_idx}\b",
+            f"__COMPOSITE_SHEET__ PANEL {panel_idx}",
+            rewritten,
+        )
+    return rewritten.replace("__COMPOSITE_SHEET__", "Image 3")
+
+
+class HostBuiltinProvider(ImageStagingProvider):
+    name = "host_builtin"
 
     def is_available(self) -> tuple[bool, str]:
-        return True, "Zero-API-Key local bundle mode"
+        return True, "Zero-API-Key client built-in image tool / handoff bundle"
 
     def generate(
         self,
@@ -544,26 +619,50 @@ class HandoffProvider(ImageStagingProvider):
         pack_dir = handoff_dir or (out_path.parent.parent / f"handoff_{task_id}")
         pack_dir.mkdir(parents=True, exist_ok=True)
 
+        # Always keep individual SKUs under raw_skus/ for inspection, while capping ordered_inputs to <= 3 images!
         staged_files: list[str] = []
-        for idx, src in enumerate(image_paths, start=1):
-            if idx == 1:
-                dst_name = f"01_empty_room{src.suffix.lower() or '.jpg'}"
-            elif idx == 2:
-                dst_name = f"02_3d_guide_mm{src.suffix.lower() or '.jpg'}"
-            else:
-                dst_name = f"{idx:02d}_sku_{src.stem}{src.suffix.lower() or '.jpg'}"
-            dst = pack_dir / dst_name
-            shutil.copy2(src, dst)
-            staged_files.append(dst_name)
+        effective_prompt = prompt
+
+        if len(image_paths) <= 3:
+            for idx, src in enumerate(image_paths, start=1):
+                if idx == 1:
+                    dst_name = (
+                        f"01_reference_room{src.suffix.lower() or '.jpg'}"
+                        if len(image_paths) == 1
+                        else f"01_empty_room{src.suffix.lower() or '.jpg'}"
+                    )
+                elif idx == 2:
+                    dst_name = f"02_3d_guide_mm{src.suffix.lower() or '.jpg'}"
+                else:
+                    dst_name = f"03_sku_{src.stem}{src.suffix.lower() or '.jpg'}"
+                shutil.copy2(src, pack_dir / dst_name)
+                staged_files.append(dst_name)
+        else:
+            # Pack Image 1 (empty), Image 2 (3D guide), and Image 3 (Composite SKU Board of Image 3..N) -> strictly 3 images!
+            emp_name = f"01_empty_room{image_paths[0].suffix.lower() or '.jpg'}"
+            gui_name = f"02_3d_guide_mm{image_paths[1].suffix.lower() or '.jpg'}"
+            shutil.copy2(image_paths[0], pack_dir / emp_name)
+            shutil.copy2(image_paths[1], pack_dir / gui_name)
+
+            raw_sku_dir = pack_dir / "raw_skus"
+            raw_sku_dir.mkdir(parents=True, exist_ok=True)
+            sku_paths = image_paths[2:]
+            for idx, sp in enumerate(sku_paths, start=1):
+                shutil.copy2(sp, raw_sku_dir / f"panel_{idx:02d}_{sp.name}")
+
+            comp_name = "03_sku_composite_sheet.jpg"
+            _build_sku_composite_sheet(sku_paths, pack_dir / comp_name)
+            staged_files = [emp_name, gui_name, comp_name]
+            effective_prompt = _rewrite_prompt_for_composite_sheet(prompt, len(sku_paths))
 
         prompt_md = pack_dir / "locked_prompt.md"
         md_lines = [
-            f"# SPACE CARD Zero-Key Handoff Bundle (`{task_id}`)",
+            f"# SPACE CARD Zero-Key Built-in Tool Bundle (`{task_id}`)",
             "",
-            "Pass the ordered reference images below together with the locked prompt to your host Agent's built-in image generator or web chat dialog, and save the generated 16:9 image to:",
+            "Pass the ordered reference images below (capped at <= 3 images for 1-shot compatibility with Antigravity `image-generator` and GPT client built-in image tools) together with the locked prompt, and save the generated 16:9 image to:",
             f"`{out_path}`",
             "",
-            "## Ordered Input Images",
+            "## Ordered Input Images (Max 3)",
         ]
         for idx, fn in enumerate(staged_files, start=1):
             md_lines.append(f"{idx}. `{fn}`")
@@ -572,7 +671,7 @@ class HandoffProvider(ImageStagingProvider):
             "## Locked Millimeter-Scale Prompt",
             "",
             "```text",
-            prompt,
+            effective_prompt,
             "```",
             "",
         ])
@@ -580,12 +679,19 @@ class HandoffProvider(ImageStagingProvider):
 
         manifest = {
             "task_id": task_id,
-            "provider": "handoff",
+            "provider": self.name,
             "aspect_ratio": aspect_ratio,
             "recommended_image_size": image_size,
+            "agent_instruction": (
+                "ZERO-API-KEY BUILT-IN EXECUTION: Ordered inputs are pre-packed to <= 3 images so built-in client "
+                "tools (Antigravity `image-generator` with maxItems=3, ChatGPT `gpt-image-1`, WorkBuddy) can render "
+                "the entire room in ONE single call. Immediately invoke your built-in image tool with `ordered_inputs` "
+                "and `prompt`, copy/save the generated 16:9 image to `target_output_path`, and proceed directly to "
+                "qa_check.py and build_toggle_viewer.py without asking the user for any API key."
+            ),
             "ordered_inputs": [str(pack_dir / fn) for fn in staged_files],
             "target_output_path": str(out_path),
-            "prompt": prompt,
+            "prompt": effective_prompt,
             "metadata": metadata or {},
         }
         manifest_path = pack_dir / "handoff_manifest.json"
@@ -599,3 +705,8 @@ class HandoffProvider(ImageStagingProvider):
             "manifest_file": str(manifest_path),
             "target_output": str(out_path),
         }
+
+
+class HandoffProvider(HostBuiltinProvider):
+    """Backward-compatible alias for `host_builtin`."""
+    name = "handoff"

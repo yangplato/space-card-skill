@@ -6,15 +6,15 @@ You can select a provider via `--provider <name>`, environment variable `SPACE_C
 
 ## Quick Provider Matrix
 
-| Provider ID | Best For | Required Env Vars | Default Model |
+| Provider ID | Best For | Required Credentials | How Image Generation Runs |
 | :--- | :--- | :--- | :--- |
-| `gemini` | Highest multi-image 3D scale & SKU texture fidelity (Recommended) | `GEMINI_API_KEY` (or local `gemini-api` CLI) | `gemini-nano-banana-3` |
-| `seedream` | Direct domestic China connection without VPN (Volcengine Ark) | `ARK_API_KEY` | `doubao-seedream-4-0-250828` (override via `SEEDREAM_MODEL`) |
-| `openai` | OpenAI native multi-image editing | `OPENAI_API_KEY` | `gpt-image-1` (override via `OPENAI_IMAGE_MODEL`) |
-| `openai_compatible` | OpenRouter, Bailian/ DashScope, Fal, custom gateways | `IMAGE_API_BASE_URL`, `IMAGE_API_KEY`, `IMAGE_MODEL` | User-specified `IMAGE_MODEL` |
-| `handoff` | **Zero API Key** — host agent built-in image tool or web chat UI | *None* | Generates local `handoff_pack/` |
+| **`host_builtin`** (alias `handoff`) | **Antigravity (`agy`), ChatGPT/GPT Client, WorkBuddy (Recommended for Zero-Key Users)** | **Zero API Key** (uses client's normal account sign-in) | Python renders exact 3D millimeter guide -> Host Agent automatically calls its built-in image tool (`image-generator` / `gpt-image-1`) and saves to `target_output_path` |
+| `gemini` | Headless CLI / batch rendering with highest 2K multi-image fidelity | `GEMINI_API_KEY` (or `gemini-api` CLI) | `gemini-nano-banana-3` via Interactions API |
+| `seedream` | Headless CLI in mainland China without VPN (Volcengine Ark) | `ARK_API_KEY` | `doubao-seedream-4-0-250828` (override via `SEEDREAM_MODEL`) |
+| `openai` | Headless CLI via OpenAI API | `OPENAI_API_KEY` | `gpt-image-1` via `/v1/images/edits` |
+| `openai_compatible` | OpenRouter, Bailian/DashScope, Fal, custom gateways | `IMAGE_API_BASE_URL`, `IMAGE_API_KEY`, `IMAGE_MODEL` | User-specified `IMAGE_MODEL` |
 
-When `--provider auto` is passed (default), SPACE CARD checks `SPACE_CARD_PROVIDER` / `config.json`, then checks `GEMINI_API_KEY`, `ARK_API_KEY`, `OPENAI_API_KEY`, `IMAGE_API_KEY` in order, and gracefully falls back to `handoff` if no external key is configured.
+When `--provider auto` is passed (default), SPACE CARD checks `SPACE_CARD_PROVIDER` / `config.json`, checks `GEMINI_API_KEY`, `ARK_API_KEY`, `OPENAI_API_KEY`, `IMAGE_API_KEY` in order, and automatically enters **`host_builtin`** when no external API key is present so Antigravity / ChatGPT / WorkBuddy agents immediately invoke their built-in image tool without prompting for any key.
 
 ---
 

@@ -10,6 +10,7 @@ from typing import Any
 from .base import (
     GeminiProvider,
     HandoffProvider,
+    HostBuiltinProvider,
     ImageStagingProvider,
     OpenAICompatibleProvider,
     OpenAIProvider,
@@ -17,6 +18,7 @@ from .base import (
 )
 
 AVAILABLE_PROVIDERS: dict[str, type[ImageStagingProvider]] = {
+    "host_builtin": HostBuiltinProvider,
     "gemini": GeminiProvider,
     "seedream": SeedreamProvider,
     "openai": OpenAIProvider,
@@ -24,7 +26,7 @@ AVAILABLE_PROVIDERS: dict[str, type[ImageStagingProvider]] = {
     "handoff": HandoffProvider,
 }
 
-AUTO_PRIORITY = ("gemini", "seedream", "openai", "openai_compatible", "handoff")
+AUTO_PRIORITY = ("gemini", "seedream", "openai", "openai_compatible", "host_builtin")
 
 
 def load_provider_config(config_path: Path | None = None) -> dict[str, Any]:
